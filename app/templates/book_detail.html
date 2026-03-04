@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} - VulnBookStore{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <img src="{{ url_for('static', filename='images/books/' + book.image_url) }}" class="img-fluid rounded" alt="{{ book.title }}" onerror="this.src='https://via.placeholder.com/400x600?text=No+Image'">
+    </div>
+    <div class="col-md-8">
+        <h2>{{ book.title }}</h2>
+        <h4 class="text-muted">{{ book.author }}</h4>
+        
+        <hr>
+        
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <p><strong>Danh mục:</strong> {{ book.category_name }}</p>
+                <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+                <p><strong>Nhà xuất bản:</strong> {{ book.publisher }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Năm xuất bản:</strong> {{ book.publish_year }}</p>
+                <p><strong>Còn lại:</strong> {{ book.stock_quantity }} cuốn</p>
+            </div>
+        </div>
+        
+        <h3 class="price mb-3">{{ book.price|currency }}</h3>
+        
+        {% if session.logged_in %}
+        <div class="mb-4">
+            <form onsubmit="event.preventDefault(); addToCart();">
+                <div class="input-group" style="max-width: 300px;">
+                    <input type="number" class="form-control" id="quantity" value="1" min="1" max="{{ book.stock_quantity }}">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-cart-plus"></i> Thêm vào giỏ hàng
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <a href="{{ url_for('login') }}">Đăng nhập</a> để mua sách
+        </div>
+        {% endif %}
+        
+        <h4 class="mt-4">Mô tả sách</h4>
+        <p>{{ book.description }}</p>
+    </div>
+</div>
+
+<!-- Reviews Section -->
+<div class="row mt-5">
+    <div class="col-md-12">
+        <h3>Đánh giá của khách hàng</h3>
+        
+        <!-- Add Review Form -->
+        {% if session.logged_in %}
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                Viết đánh giá của bạn
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <i class="fas fa-bug"></i> <strong>Stored XSS Vulnerability:</strong> 
+                    Đánh giá không được sanitize. Thử: <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code>
+                </div>
+                
+                <form method="POST" action="{{ url_for('add_review', book_id=book.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label">Đánh giá</label>
+                        <select name="rating" class="form-control" required>
+                            <option value="5">⭐⭐⭐⭐⭐ Xuất sắc</option>
+                            <option value="4">⭐⭐⭐⭐ Tốt</option>
+                            <option value="3">⭐⭐⭐ Trung bình</option>
+                            <option value="2">⭐⭐ Kém</option>
+                            <option value="1">⭐ Rất kém</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nhận xét</label>
+                        <textarea name="comment" class="form-control" rows="4" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Gửi đánh giá
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Display Reviews -->
+        {% if reviews %}
+        <div class="row">
+            {% for review in reviews %}
+            <div class="col-md-12 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="card-title">{{ review.username }}</h5>
+                            <span>
+                                {% for i in range(review.rating) %}⭐{% endfor %}
+                            </span>
+                        </div>
+                        <!-- VULNERABLE: Stored XSS - comment not sanitized -->
+                        <p class="card-text">{{ review.comment|safe }}</p>
+                        <small class="text-muted">{{ review.created_at }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">Chưa có đánh giá nào.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToCart() {
+    const quantity = document.getElementById('quantity').value;
+    $.ajax({
+        url: '/cart/add/{{ book.id }}',
+        method: 'POST',
+        data: {quantity: quantity},
+        success: function(response) {
+            alert(response.message);
+        },
+        error: function() {
+            alert('Có lỗi xảy ra!');
+        }
+    });
+}
+</script>
+{% endblock %}

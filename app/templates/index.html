@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Trang chủ - VulnBookStore{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="jumbotron bg-light p-5 rounded-3 mb-4">
+    <div class="container-fluid py-5">
+        <h1 class="display-5 fw-bold">Chào mừng đến VulnBookStore</h1>
+        <p class="col-md-8 fs-4">Khám phá thế giới sách với hàng nghìn đầu sách đa dạng</p>
+        <a class="btn btn-primary btn-lg" href="{{ url_for('search') }}" role="button">
+            Khám phá ngay <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Categories -->
+<div class="mb-4">
+    <h3 class="mb-3">Danh mục sách</h3>
+    <div class="row">
+        {% for category in categories %}
+        <div class="col-md-3 mb-3">
+            <a href="{{ url_for('search', category=category.id) }}" class="btn btn-outline-primary w-100">
+                {{ category.name }}
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Featured Books -->
+<h3 class="mb-4">Sách nổi bật</h3>
+<div class="row">
+    {% for book in books %}
+    <div class="col-md-4 mb-4">
+        <div class="card book-card">
+            <img src="{{ url_for('static', filename='images/books/' + book.image_url) }}" class="card-img-top" alt="{{ book.title }}" onerror="this.src='https://via.placeholder.com/300x400?text=No+Image'">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ book.title }}</h5>
+                <p class="card-text text-muted">{{ book.author }}</p>
+                <p class="card-text flex-grow-1">
+                    {{ book.description[:100] }}{% if book.description|length > 100 %}...{% endif %}
+                </p>
+                <div class="d-flex justify-content-between align-items-center mt-auto">
+                    <span class="price">{{ book.price|currency }}</span>
+                    <div class="btn-group">
+                        <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-sm btn-outline-primary">
+                            Chi tiết
+                        </a>
+                        {% if session.logged_in %}
+                        <button onclick="addToCart({{ book.id }})" class="btn btn-sm btn-primary">
+                            <i class="fas fa-cart-plus"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- About Section -->
+<div class="row mt-5">
+    <div class="col-md-12">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <h4><i class="fas fa-exclamation-triangle"></i> Về ứng dụng này</h4>
+                <p class="mb-0">
+                    <strong>VulnBookStore</strong> là một ứng dụng web có chủ đích chứa các lỗ hổng bảo mật thường gặp.
+                    Ứng dụng được thiết kế để phục vụ mục đích học tập, nghiên cứu bảo mật và thử nghiệm hệ thống IDS/IPS, WAF.
+                </p>
+                <p class="mb-0 mt-2">
+                    <strong>Các lỗ hổng bao gồm:</strong> SQL Injection, XSS, CSRF, Broken Authentication, IDOR, Missing Access Control, và nhiều hơn nữa.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToCart(bookId) {
+    $.ajax({
+        url: '/cart/add/' + bookId,
+        method: 'POST',
+        data: {quantity: 1},
+        success: function(response) {
+            alert(response.message);
+        },
+        error: function() {
+            alert('Vui lòng đăng nhập để thêm vào giỏ hàng!');
+            window.location.href = '/login';
+        }
+    });
+}
+</script>
+{% endblock %}

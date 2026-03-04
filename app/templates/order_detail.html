@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiết đơn hàng #{{ order.id }} - VulnBookStore{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('orders') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Quay lại
+    </a>
+</div>
+
+<div class="alert alert-danger">
+    <i class="fas fa-bug"></i> <strong>IDOR Vulnerability:</strong> 
+    Không kiểm tra ownership. Thử thay đổi order_id trong URL: /order/1, /order/2, etc.
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Đơn hàng #{{ order.id }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Ngày đặt:</strong> {{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+                        <p><strong>Trạng thái:</strong>
+                            {% if order.status == 'pending' %}
+                                <span class="badge bg-warning">Chờ xử lý</span>
+                            {% elif order.status == 'processing' %}
+                                <span class="badge bg-info">Đang xử lý</span>
+                            {% elif order.status == 'shipped' %}
+                                <span class="badge bg-primary">Đang giao</span>
+                            {% elif order.status == 'delivered' %}
+                                <span class="badge bg-success">Đã giao</span>
+                            {% else %}
+                                <span class="badge bg-danger">Đã hủy</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Phương thức thanh toán:</strong> {{ order.payment_method }}</p>
+                        <p><strong>Tổng tiền:</strong> <span class="text-danger h5">{{ order.total_amount|currency }}</span></p>
+                    </div>
+                </div>
+                
+                <h6>Địa chỉ giao hàng:</h6>
+                <p>{{ order.shipping_address }}</p>
+                
+                {% if order.notes %}
+                <h6>Ghi chú:</h6>
+                <p>{{ order.notes }}</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Sản phẩm</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Ảnh</th>
+                            <th>Tên sách</th>
+                            <th>Tác giả</th>
+                            <th>Giá</th>
+                            <th>Số lượng</th>
+                            <th>Tổng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order_items %}
+                        <tr>
+                            <td>
+                                <img src="{{ url_for('static', filename='images/books/' + item.image_url) }}" width="60" onerror="this.src='https://via.placeholder.com/60'">
+                            </td>
+                            <td>{{ item.title }}</td>
+                            <td>{{ item.author }}</td>
+                            <td>{{ item.price|currency }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td><strong>{{ (item.price * item.quantity)|currency }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="5" class="text-end"><strong>Tổng cộng:</strong></td>
+                            <td><strong class="text-danger h5">{{ order.total_amount|currency }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Thông tin khách hàng</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Tên:</strong> {{ order.username }}</p>
+                <p><strong>Email:</strong> {{ order.email }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

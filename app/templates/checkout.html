@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Thanh toán - VulnBookStore{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Thanh toán đơn hàng</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Thông tin giao hàng</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('checkout') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Họ và tên</label>
+                        <input type="text" class="form-control" value="{{ user.full_name }}" readonly>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" value="{{ user.email }}" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Số điện thoại</label>
+                            <input type="text" class="form-control" value="{{ user.phone }}" readonly>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Địa chỉ giao hàng *</label>
+                        <textarea name="shipping_address" class="form-control" rows="3" required>{{ user.address }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phương thức thanh toán *</label>
+                        <select name="payment_method" class="form-control" required>
+                            <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                            <option value="Banking">Chuyển khoản ngân hàng</option>
+                            <option value="Credit Card">Thẻ tín dụng/Ghi nợ</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ghi chú</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="Ghi chú cho đơn hàng (tùy chọn)"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-check"></i> Đặt hàng
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Đơn hàng của bạn</h5>
+            </div>
+            <div class="card-body">
+                {% for item in cart_items %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span>{{ item.title }} (x{{ item.quantity }})</span>
+                    <strong>{{ item.subtotal|currency }}</strong>
+                </div>
+                {% endfor %}
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Tạm tính:</span>
+                    <strong>{{ total|currency }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Phí vận chuyển:</span>
+                    <strong>Miễn phí</strong>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <h5>Tổng cộng:</h5>
+                    <h5 class="text-danger">{{ total|currency }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

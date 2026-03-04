@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng nhập - VulnBookStore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-sign-in-alt"></i> Đăng nhập</h4>
+            </div>
+            <div class="card-body">
+                <!-- SQL Injection hint -->
+                <div class="alert alert-info">
+                    <small>
+                        <i class="fas fa-info-circle"></i> 
+                        <strong>Hint:</strong> Thử nghiệm SQL Injection với các payload như: 
+                        <code>' OR '1'='1</code> hoặc <code>admin'--</code>
+                    </small>
+                </div>
+
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Tên đăng nhập</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mật khẩu</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                    </button>
+                </form>
+
+                <hr>
+                
+                <div class="text-center">
+                    <p>Chưa có tài khoản? <a href="{{ url_for('register') }}">Đăng ký ngay</a></p>
+                </div>
+
+                <!-- Default credentials -->
+                <div class="card bg-light mt-3">
+                    <div class="card-body">
+                        <h6>Tài khoản mặc định:</h6>
+                        <ul class="mb-0">
+                            <li><strong>Admin:</strong> admin / admin123</li>
+                            <li><strong>User:</strong> user / user123</li>
+                            <li><strong>Test:</strong> testuser / password</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

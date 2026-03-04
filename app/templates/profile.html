@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Hồ sơ cá nhân - VulnBookStore{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Thông tin cá nhân</h2>
+
+<div class="alert alert-danger">
+    <i class="fas fa-bug"></i> <strong>Mass Assignment Vulnerability:</strong> 
+    Có thể thay đổi role hoặc user_id trong form để leo thang đặc quyền!
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Chỉnh sửa thông tin</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('edit_profile') }}">
+                    <!-- VULNERABLE: Can inject user_id parameter -->
+                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Tên đăng nhập</label>
+                        <input type="text" class="form-control" value="{{ user.username }}" readonly>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Họ và tên</label>
+                            <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Số điện thoại</label>
+                            <input type="text" name="phone" class="form-control" value="{{ user.phone }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Địa chỉ</label>
+                            <input type="text" name="address" class="form-control" value="{{ user.address }}">
+                        </div>
+                    </div>
+                    
+                    <!-- VULNERABLE: Hidden role field that can be manipulated -->
+                    <div class="mb-3">
+                        <label class="form-label">Role (Developer only - Remove in production!)</label>
+                        <input type="text" name="role" class="form-control" value="{{ user.role }}" 
+                               placeholder="Thử thay đổi thành 'admin' để leo thang đặc quyền">
+                        <small class="text-danger">⚠️ Vulnerability: Mass Assignment - Có thể thay đổi role!</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Cập nhật thông tin
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Thông tin tài khoản</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>ID:</strong> {{ user.id }}</p>
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Role:</strong> 
+                    {% if user.role == 'admin' %}
+                        <span class="badge bg-danger">Admin</span>
+                    {% else %}
+                        <span class="badge bg-primary">User</span>
+                    {% endif %}
+                </p>
+                <p><strong>Ngày tạo:</strong> {{ user.created_at.strftime('%d/%m/%Y') }}</p>
+                {% if user.last_login %}
+                <p><strong>Đăng nhập lần cuối:</strong> {{ user.last_login.strftime('%d/%m/%Y %H:%M') }}</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3 bg-warning">
+            <div class="card-body">
+                <h6><i class="fas fa-exclamation-triangle"></i> Cảnh báo bảo mật</h6>
+                <p class="mb-0 small">
+                    <strong>Mật khẩu:</strong> {{ user.password }}<br>
+                    <small class="text-danger">Lỗ hổng: Plain text password storage!</small>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

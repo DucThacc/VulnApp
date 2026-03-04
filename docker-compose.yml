@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: vulnbookstore_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: bookstore
+      MYSQL_USER: bookuser
+      MYSQL_PASSWORD: bookpass123
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - vuln_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Flask Web Application
+  web:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: vulnbookstore_web
+    restart: always
+    environment:
+      - FLASK_APP=app.py
+      - FLASK_ENV=development
+      - DB_HOST=db
+      - DB_USER=bookuser
+      - DB_PASSWORD=bookpass123
+      - DB_NAME=bookstore
+      - SECRET_KEY=insecure_secret_key_for_demo
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./app:/app
+      - ./picture:/app/static/images/books
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - vuln_network
+
+  # Nginx with ModSecurity WAF
+  waf:
+    build:
+      context: ./waf
+      dockerfile: Dockerfile
+    container_name: vulnbookstore_waf
+    restart: always
+    ports:
+      - "8080:80"
+      - "443:443"
+    volumes:
+      - ./waf/nginx.conf:/etc/nginx/nginx.conf
+      - ./waf/modsecurity:/etc/nginx/modsecurity
+      - ./waf/logs:/var/log/nginx
+    depends_on:
+      - web
+    networks:
+      - vuln_network
+
+  # phpMyAdmin for database management
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: vulnbookstore_phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+    ports:
+      - "9000:80"
+    depends_on:
+      - db
+    networks:
+      - vuln_network
+
+volumes:
+  db_data:
+
+networks:
+  vuln_network:
+    driver: bridge

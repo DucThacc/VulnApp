@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Tìm kiếm - VulnBookStore{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2>Tìm kiếm sách</h2>
+        
+        <!-- Search Form -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <i class="fas fa-bug"></i> <strong>SQL Injection Vulnerability:</strong> 
+                    Tìm kiếm không được bảo vệ. Thử: <code>' OR 1=1--</code> hoặc <code>' UNION SELECT * FROM users--</code>
+                </div>
+                
+                <form method="GET" action="{{ url_for('search') }}">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <input type="text" name="q" class="form-control" placeholder="Tìm theo tên sách hoặc tác giả..." value="{{ query }}">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="category" class="form-control">
+                                <option value="">Tất cả danh mục</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- XSS Vulnerability Display -->
+        {% if query %}
+        <div class="alert alert-info">
+            <!-- VULNERABLE: Reflected XSS -->
+            Kết quả tìm kiếm cho: <strong>{{ query|safe }}</strong>
+        </div>
+        {% endif %}
+
+        <!-- Search Results -->
+        {% if books %}
+        <h4>Tìm thấy {{ books|length }} kết quả</h4>
+        <div class="row">
+            {% for book in books %}
+            <div class="col-md-4 mb-4">
+                <div class="card book-card">
+                    <img src="{{ url_for('static', filename='images/books/' + book.image_url) }}" class="card-img-top" alt="{{ book.title }}" onerror="this.src='https://via.placeholder.com/300x400?text=No+Image'">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ book.title }}</h5>
+                        <p class="card-text text-muted">{{ book.author }}</p>
+                        <p class="card-text">{{ book.description[:80] }}...</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="price">{{ book.price|currency }}</span>
+                            <div class="btn-group">
+                                <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-sm btn-outline-primary">
+                                    Chi tiết
+                                </a>
+                                {% if session.logged_in %}
+                                <button onclick="addToCart({{ book.id }})" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-cart-plus"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% elif query %}
+        <div class="alert alert-warning">
+            Không tìm thấy sách phù hợp.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToCart(bookId) {
+    $.ajax({
+        url: '/cart/add/' + bookId,
+        method: 'POST',
+        data: {quantity: 1},
+        success: function(response) {
+            alert(response.message);
+        },
+        error: function() {
+            alert('Vui lòng đăng nhập!');
+        }
+    });
+}
+</script>
+{% endblock %}
